@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Monitor Dashboard</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            background: #111;
+            padding: 15px;
+            border: 1px solid #0f0;
+            margin-bottom: 20px;
+        }
+        .log-container {
+            height: 80vh;
+            overflow-y: auto;
+            background: #0a0a0a;
+            border: 1px solid #0f0;
+            padding: 15px;
+            font-size: 12px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-left: 3px solid #0f0;
+            background: #111;
+        }
+        .log-entry.error {
+            border-left-color: #f00;
+            color: #f00;
+            background: #200;
+        }
+        .log-entry.success {
+            border-left-color: #0f0;
+            color: #0f0;
+        }
+        .log-entry.info {
+            border-left-color: #00f;
+            color: #00f;
+        }
+        .timestamp {
+            color: #888;
+            font-size: 10px;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        button {
+            background: #111;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0f0;
+            color: #000;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            margin-right: 10px;
+            border: 1px solid #0f0;
+        }
+        .status.online {
+            background: #0f0;
+            color: #000;
+        }
+        .status.offline {
+            background: #f00;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 UPLOAD MONITOR DASHBOARD</h1>
+        <div class="controls">
+            <span class="status online" id="admin-status">Admin Server: Checking...</span>
+            <span class="status online" id="main-status">Main Server: Checking...</span>
+            <button onclick="clearLogs()">Clear Logs</button>
+            <button onclick="refreshLogs()">Refresh</button>
+        </div>
+    </div>
+    
+    <div class="log-container" id="log-container">
+        <div class="log-entry info">
+            <div class="timestamp">[SYSTEM]</div>
+            Upload monitoring dashboard initialized. Waiting for upload activity...
+        </div>
+    </div>
+
+    <script>
+        let logInterval;
+        
+        function addLogEntry(message, type = 'info') {
+            const container = document.getElementById('log-container');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toISOString();
+            entry.innerHTML = `
+                <div class="timestamp">[${timestamp}]</div>
+                <div>${message}</div>
+            `;
+            
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function checkServerStatus() {
+            // Check admin server
+            fetch('http://localhost:3002/api/health')
+                .then(() => {
+                    document.getElementById('admin-status').textContent = 'Admin Server: Online';
+                    document.getElementById('admin-status').className = 'status online';
+                })
+                .catch(() => {
+                    document.getElementById('admin-status').textContent = 'Admin Server: Offline';
+                    document.getElementById('admin-status').className = 'status offline';
+                });
+            
+            // Check main server
+            fetch('http://localhost:3001/api/health')
+                .then(() => {
+                    document.getElementById('main-status').textContent = 'Main Server: Online';
+                    document.getElementById('main-status').className = 'status online';
+                })
+                .catch(() => {
+                    document.getElementById('main-status').textContent = 'Main Server: Offline';
+                    document.getElementById('main-status').className = 'status offline';
+                });
+        }
+        
+        function checkUploadLogs() {
+            fetch('/upload-debug.log')
+                .then(response => response.text())
+                .then(logText => {
+                    const lines = logText.split('\n').filter(line => line.trim());
+                    const container = document.getElementById('log-container');
+                    
+                    // Only show new logs (last 50 lines)
+                    const recentLines = lines.slice(-50);
+                    
+                    container.innerHTML = '';
+                    recentLines.forEach(line => {
+                        const entry = document.createElement('div');
+                        if (line.includes('❌ ERROR')) {
+                            entry.className = 'log-entry error';
+                        } else if (line.includes('✅')) {
+                            entry.className = 'log-entry success';
+                        } else if (line.includes('🔍')) {
+                            entry.className = 'log-entry info';
+                        } else {
+                            entry.className = 'log-entry';
+                        }
+                        
+                        entry.innerHTML = `<div>${line}</div>`;
+                        container.appendChild(entry);
+                    });
+                    
+                    container.scrollTop = container.scrollHeight;
+                })
+                .catch(error => {
+                    // Log file might not exist yet, that's ok
+                    console.log('Log file not accessible:', error.message);
+                });
+        }
+        
+        function clearLogs() {
+            if (confirm('Clear all monitoring logs?')) {
+                fetch('/clear-logs', { method: 'POST' })
+                    .then(() => {
+                        document.getElementById('log-container').innerHTML = `
+                            <div class="log-entry info">
+                                <div class="timestamp">[SYSTEM]</div>
+                                Logs cleared. Waiting for upload activity...
+                            </div>
+                        `;
+                    });
+            }
+        }
+        
+        function refreshLogs() {
+            checkUploadLogs();
+            addLogEntry('Manual refresh triggered', 'info');
+        }
+        
+        // Initialize monitoring
+        checkServerStatus();
+        checkUploadLogs();
+        
+        // Update every 2 seconds
+        setInterval(() => {
+            checkServerStatus();
+            checkUploadLogs();
+        }, 2000);
+        
+        addLogEntry('Upload monitoring system activated', 'success');
+        addLogEntry('Admin Server: http://localhost:3002', 'info');
+        addLogEntry('Main Server: http://localhost:3001', 'info');
+        addLogEntry('Ready to monitor upload activity...', 'info');
+    </script>
+</body>
+</html>

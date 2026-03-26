@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Test</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #00ffcc;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .btn {
+            background: #00ffcc;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #00ffcc;
+        }
+        .form-section {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel Test</h1>
+    <button class="btn" onclick="openModal()">Open Modal</button>
+    
+    <div id="test-modal" class="modal">
+        <div class="modal-content">
+            <h2>Test Modal</h2>
+            
+            <div class="form-section">
+                <h3>🎥 Trailer Section</h3>
+                <p>This should be visible!</p>
+            </div>
+            
+            <div class="form-section">
+                <h3>🖼️ Thumbnail Section</h3>
+                <p>This should be visible!</p>
+            </div>
+            
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('🔍 Test page loading...');
+        
+        function openModal() {
+            console.log('🔍 Opening modal...');
+            const modal = document.getElementById('test-modal');
+            if (modal) {
+                modal.classList.add('active');
+                console.log('✅ Modal opened!');
+            }
+        }
+        
+        function closeModal() {
+            console.log('🔍 Closing modal...');
+            const modal = document.getElementById('test-modal');
+            if (modal) {
+                modal.classList.remove('active');
+                console.log('✅ Modal closed!');
+            }
+        }
+    </script>
+</body>
+</html>

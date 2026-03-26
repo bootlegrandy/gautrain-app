@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOODTV</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Subtle scanline effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 204, 0.02) 0px,
+                transparent 1px,
+                transparent 2px,
+                rgba(0, 255, 204, 0.02) 3px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0 50px;
+        }
+
+        .logo {
+            font-size: 4rem;
+            color: #00ffcc;
+            letter-spacing: 0.1em;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.05em;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            margin-bottom: 80px;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.08) 0%, rgba(0, 0, 0, 0.6) 100%);
+            border: 2px solid rgba(0, 255, 204, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>');
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 50px;
+            padding: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-poster {
+            position: relative;
+        }
+
+        .hero-badge {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background: #00ffcc;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .hero-poster-inner {
+            width: 100%;
+            height: 550px;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.2), rgba(0, 0, 0, 0.8));
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-poster-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>');
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .hero-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .hero-category {
+            font-size: 1.4rem;
+            color: rgba(0, 255, 204, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 15px;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+            line-height: 1.1;
+            text-shadow: 0 2px 10px rgba(0, 255, 204, 0.3);
+        }
+
+        .hero-meta {
+            font-size: 1.6rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 25px;
+        }
+
+        .hero-description {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 35px;
+            max-width: 650px;
+        }
+
+        .hero-screening {
+            background: rgba(0, 255, 204, 0.05);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .hero-date {
+            margin-bottom: 15px;
+        }
+
+        .hero-date-label {
+            font-size: 1.2rem;
+            color: rgba(0, 255, 204, 0.6);
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .hero-date-value {
+            font-size: 2rem;
+            color: #00ffcc;
+        }
+
+        .hero-countdown {
+            font-size: 3rem;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .hero-btn {
+            background: #00ffcc;
+            color: #000;
+            font-size: 2rem;
+            padding: 18px 50px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            align-self: flex-start;
+            font-family: 'VT323', monospace;
+        }
+
+        .hero-btn:hover {
+            background: #33ffdd;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Category Section */
+        .category-section {
+            margin-bottom: 70px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+        }
+
+        .category-title {
+            font-size: 2.2rem;
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .screening-badge {
+            font-size: 1.3rem;
+            color: rgba(0, 255, 204, 0.7);
+            background: rgba(0, 255, 204, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+
+        /* Film Grid */
+        .film-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .film-card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .film-card:hover {
+            border-color: rgba(0, 255, 204, 0.6);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 204, 0.3);
+        }
+
+        .film-card-poster {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.15), rgba(0, 0, 0, 0.8));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .film-card-poster::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>');
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .screening-date {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 255, 204, 0.9);
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .screening-date.live {
+            background: #ff0050;
+            color: #fff;
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .film-card-info {
+            padding: 25px;
+        }
+
+        .film-card-title {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .film-card-meta {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+        }
+
+        .film-card-description {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .watch-info {
+            font-size: 1.3rem;
+            color: #00ffcc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid rgba(0, 255, 204, 0.2);
+            margin-top: 60px;
+        }
+
+        .footer-text {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.4rem;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 20px;
+            }
+
+            .hero-poster-inner {
+                height: 400px;
+                font-size: 4rem;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .hero-countdown {
+                font-size: 2rem;
+            }
+
+            .film-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 20px;
+            }
+
+            .film-card-poster {
+                height: 320px;
+                font-size: 3rem;
+            }
+
+            .category-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+
+        /* Next up indicator */
+        .next-up {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #00ffcc;
+            color: #000;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="logo">GOODTV</h1>
+            <p class="subtitle">Curated screenings every Sunday at 9PM EST</p>
+        </div>
+
+        <!-- Hero Section - Next Screening -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <div class="hero-poster">
+                    <span class="hero-badge">NEXT SCREENING</span>
+                    <div class="hero-poster-inner">
+                        🎬
+                    </div>
+                </div>
+                <div class="hero-info">
+                    <div class="hero-category">SHORT FILMS</div>
+                    <h1 class="hero-title">World of Tomorrow</h1>
+                    <p class="hero-meta">2015 · Don Hertzfeldt · 17 minutes</p>
+                    <p class="hero-description">
+                        A little girl is taken on a mind-bending tour of her distant future. 
+                        Hertzfeldt's masterpiece about memory, time, and what it means to be human. 
+                        Stick figure animation that'll wreck you emotionally.
+                    </p>
+                    <div class="hero-screening">
+                        <div class="hero-date">
+                            <span class="hero-date-label">SCREENING</span>
+                            <span class="hero-date-value">SUNDAY, FEB 23 · 9PM EST</span>
+                        </div>
+                        <div class="hero-countdown" id="hero-countdown">
+                            4d 12h 34m
+                        </div>
+                    </div>
+                    <button class="hero-btn" onclick="alert('Navigating to your room...')">
+                        WATCH TOGETHER
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories (Populated by JavaScript from MOCK_FILMS) -->
+        <div class="categories-container">
+            <!-- Category sections will be inserted here by renderCategories() -->
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="footer-text">
+                New screening every Sunday at 9PM EST · Complete your interview to get matched into a room
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // MOCK DATA - EDIT THIS TO UPDATE CONTENT
+        // ==========================================
+        
+        const MOCK_FILMS = [
+            // SHORT FILMS
+            {
+                id: "world-of-tomorrow",
+                category: "short-films",
+                categoryDisplay: "SHORT FILMS",
+                title: "World of Tomorrow",
+                year: 2015,
+                director: "Don Hertzfeldt",
+                runtime: "17 minutes",
+                description: "A little girl is taken on a mind-bending tour of her distant future. Hertzfeldt's masterpiece about memory, time, and what it means to be human. Stick figure animation that'll wreck you emotionally.",
+                emoji: "🎬",
+                weekOffset: 0 // This Sunday (next screening)
+            },
+            {
+                id: "la-jetee",
+                category: "short-films",
+                categoryDisplay: "SHORT FILMS",
+                title: "La Jetée",
+                year: 1962,
+                director: "Chris Marker",
+                runtime: "28 minutes",
+                description: "Time travel, still images, a story about memory and loss.",
+                emoji: "🎬",
+                weekOffset: 1
+            },
+            {
+                id: "meshes-afternoon",
+                category: "short-films",
+                categoryDisplay: "SHORT FILMS",
+                title: "Meshes of the Afternoon",
+                year: 1943,
+                director: "Maya Deren",
+                runtime: "14 minutes",
+                description: "A woman's dreams and reality blur in experimental loops.",
+                emoji: "🎬",
+                weekOffset: 2
+            },
+            
+            // SKATE / SUBCULTURE
+            {
+                id: "mid90s",
+                category: "skate-subculture",
+                categoryDisplay: "SKATE / SUBCULTURE",
+                title: "mid90s",
+                year: 2018,
+                director: "Jonah Hill",
+                runtime: "85 minutes",
+                description: "A sun-soaked skateboard memory from mid-90s LA.",
+                emoji: "🛹",
+                weekOffset: 3
+            },
+            {
+                id: "dogtown-z-boys",
+                category: "skate-subculture",
+                categoryDisplay: "SKATE / SUBCULTURE",
+                title: "Dogtown and Z-Boys",
+                year: 2001,
+                director: "Stacy Peralta",
+                runtime: "91 minutes",
+                description: "The documentary that defined skate culture forever.",
+                emoji: "🛹",
+                weekOffset: 4
+            },
+            {
+                id: "kids",
+                category: "skate-subculture",
+                categoryDisplay: "SKATE / SUBCULTURE",
+                title: "Kids",
+                year: 1995,
+                director: "Larry Clark",
+                runtime: "91 minutes",
+                description: "Raw, unflinching look at NYC youth culture in the 90s.",
+                emoji: "🛹",
+                weekOffset: 5
+            },
+            {
+                id: "wassup-rockers",
+                category: "skate-subculture",
+                categoryDisplay: "SKATE / SUBCULTURE",
+                title: "Wassup Rockers",
+                year: 2005,
+                director: "Larry Clark",
+                runtime: "111 minutes",
+                description: "LA punks navigate culture clash and skateboarding.",
+                emoji: "🛹",
+                weekOffset: 6
+            },
+            
+            // DOCUMENTARIES
+            {
+                id: "koyaanisqatsi",
+                category: "documentaries",
+                categoryDisplay: "DOCUMENTARIES",
+                title: "Koyaanisqatsi",
+                year: 1982,
+                director: "Godfrey Reggio",
+                runtime: "86 minutes",
+                description: "Life out of balance. Visuals and music, no dialogue.",
+                emoji: "📹",
+                weekOffset: 7
+            },
+            {
+                id: "exit-gift-shop",
+                category: "documentaries",
+                categoryDisplay: "DOCUMENTARIES",
+                title: "Exit Through the Gift Shop",
+                year: 2010,
+                director: "Banksy",
+                runtime: "87 minutes",
+                description: "Street art documentary that questions everything.",
+                emoji: "📹",
+                weekOffset: 8
+            },
+            {
+                id: "man-on-wire",
+                category: "documentaries",
+                categoryDisplay: "DOCUMENTARIES",
+                title: "Man on Wire",
+                year: 2008,
+                director: "James Marsh",
+                runtime: "94 minutes",
+                description: "The insane true story of a high-wire walk between Twin Towers.",
+                emoji: "📹",
+                weekOffset: 9
+            },
+            {
+                id: "jiro-dreams-sushi",
+                category: "documentaries",
+                categoryDisplay: "DOCUMENTARIES",
+                title: "Jiro Dreams of Sushi",
+                year: 2011,
+                director: "David Gelb",
+                runtime: "81 minutes",
+                description: "Perfection, obsession, and the art of making sushi.",
+                emoji: "📹",
+                weekOffset: 10
+            },
+            
+            // EXPERIMENTAL / OTHER (can add more categories)
+            {
+                id: "gummo",
+                category: "experimental",
+                categoryDisplay: "EXPERIMENTAL",
+                title: "Gummo",
+                year: 1997,
+                director: "Harmony Korine",
+                runtime: "89 minutes",
+                description: "Tornado-ravaged Ohio town. Cats. Chaos. Korine's debut.",
+                emoji: "🎭",
+                weekOffset: 11
+            },
+            {
+                id: "slacker",
+                category: "experimental",
+                categoryDisplay: "EXPERIMENTAL",
+                title: "Slacker",
+                year: 1990,
+                director: "Richard Linklater",
+                runtime: "97 minutes",
+                description: "Austin weirdos philosophize. No plot, all vibes.",
+                emoji: "🎭",
+                weekOffset: 12
+            }
+        ];
+
+        // Calculate screening date based on weekOffset
+        function getScreeningDate(weekOffset) {
+            const now = new Date();
+            const daysUntilSunday = (7 - now.getDay()) % 7 || 7;
+            const nextSunday = new Date(now);
+            nextSunday.setDate(now.getDate() + daysUntilSunday);
+            nextSunday.setHours(21, 0, 0, 0); // 9 PM
+            
+            // Add weeks based on offset
+            nextSunday.setDate(nextSunday.getDate() + (weekOffset * 7));
+            
+            return nextSunday;
+        }
+
+        // Format date for display (e.g., "SUN FEB 23")
+        function formatScreeningDate(date) {
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
+                          'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            return `SUN ${months[date.getMonth()]} ${date.getDate()}`;
+        }
+
+        // Format full date for hero (e.g., "SUNDAY, FEB 23")
+        function formatHeroDate(date) {
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
+                          'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            return `SUNDAY, ${months[date.getMonth()]} ${date.getDate()}`;
+        }
+
+        // Group films by category
+        function groupFilmsByCategory(films) {
+            const grouped = {};
+            films.forEach(film => {
+                if (!grouped[film.category]) {
+                    grouped[film.category] = {
+                        title: film.categoryDisplay,
+                        films: []
+                    };
+                }
+                grouped[film.category].films.push(film);
+            });
+            return grouped;
+        }
+
+        // Render hero section
+        function renderHero() {
+            const nextFilm = MOCK_FILMS[0]; // First film is always next up
+            const screeningDate = getScreeningDate(nextFilm.weekOffset);
+            
+            document.querySelector('.hero-category').textContent = nextFilm.categoryDisplay;
+            document.querySelector('.hero-title').textContent = nextFilm.title;
+            document.querySelector('.hero-meta').textContent = 
+                `${nextFilm.year} · ${nextFilm.director} · ${nextFilm.runtime}`;
+            document.querySelector('.hero-description').textContent = nextFilm.description;
+            document.querySelector('.hero-date-value').textContent = 
+                `${formatHeroDate(screeningDate)} · 9PM EST`;
+            document.querySelector('.hero-poster-inner').textContent = nextFilm.emoji;
+        }
+
+        // Render category sections
+        function renderCategories() {
+            const categoriesContainer = document.querySelector('.categories-container');
+            if (!categoriesContainer) return;
+            
+            const groupedFilms = groupFilmsByCategory(MOCK_FILMS);
+            
+            let html = '';
+            
+            Object.keys(groupedFilms).forEach(categoryKey => {
+                const category = groupedFilms[categoryKey];
+                
+                html += `
+                    <div class="category-section">
+                        <div class="category-header">
+                            <h2 class="category-title">${category.title}</h2>
+                            <span class="screening-badge">SCREENING SOON</span>
+                        </div>
+                        
+                        <div class="film-grid">
+                            ${category.films.map((film, index) => {
+                                const screeningDate = getScreeningDate(film.weekOffset);
+                                const isNextUp = film.weekOffset === 0;
+                                
+                                return `
+                                    <div class="film-card" onclick="alert('Film details for ${film.title}')">
+                                        <div class="film-card-poster">
+                                            ${isNextUp ? '<span class="next-up">NEXT UP</span>' : ''}
+                                            <span class="screening-date">${formatScreeningDate(screeningDate)}</span>
+                                            ${film.emoji}
+                                        </div>
+                                        <div class="film-card-info">
+                                            <h3 class="film-card-title">${film.title}</h3>
+                                            <p class="film-card-meta">${film.year} · ${film.director}</p>
+                                            <p class="film-card-description">
+                                                ${film.description}
+                                            </p>
+                                            <div class="watch-info">
+                                                <span>📅</span>
+                                                <span>Sunday 9PM EST</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            categoriesContainer.innerHTML = html;
+        }
+
+        // Initialize page
+        function initializePage() {
+            renderHero();
+            renderCategories();
+            updateHeroCountdown();
+        }
+
+        // Update hero countdown
+        function updateHeroCountdown() {
+            const nextFilm = MOCK_FILMS[0];
+            const screeningDate = getScreeningDate(nextFilm.weekOffset);
+            const now = new Date().getTime();
+            const distance = screeningDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+
+            const countdownEl = document.getElementById('hero-countdown');
+            if (countdownEl) {
+                countdownEl.textContent = `${days}d ${hours}h ${minutes}m`;
+            }
+
+            // If it's live
+            if (distance < 0 && distance > -10800000) { // Within 3 hours
+                const badge = document.querySelector('.hero-badge');
+                const btn = document.querySelector('.hero-btn');
+                if (badge) {
+                    badge.textContent = '🔴 LIVE NOW';
+                    badge.style.background = '#ff0050';
+                }
+                if (btn) {
+                    btn.textContent = 'WATCH NOW';
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+            
+            // Update countdown every minute
+            setInterval(updateHeroCountdown, 60000);
+        });
+    </script>
+</body>
+</html>
